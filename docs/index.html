@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email confirmado · Hórus Hub</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0c0e;
+    --panel: #121316;
+    --line: rgba(255, 255, 255, 0.07);
+    --text: #ecebe8;
+    --muted: #8e8f94;
+    --brand: #ef9a55;
+    --primary: #c1701f;
+    --ok: #3fbf7f;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background:
+      radial-gradient(60rem 30rem at 50% -10%, rgba(193, 112, 31, 0.14), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font: 400 15px/1.6 Inter, system-ui, sans-serif;
+  }
+  main {
+    width: 100%;
+    max-width: 30rem;
+    padding: 40px 36px 32px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+    text-align: center;
+  }
+  .logo { width: 56px; height: 56px; object-fit: contain; }
+  .brand {
+    margin: 10px 0 28px;
+    font: 700 15px/1 Rajdhani, sans-serif;
+    letter-spacing: 0.14em;
+  }
+  .brand span { color: var(--brand); }
+  .check {
+    display: inline-grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    background: rgba(63, 191, 127, 0.12);
+    color: var(--ok);
+  }
+  h1 {
+    margin: 0 0 8px;
+    font: 700 30px/1.1 Rajdhani, sans-serif;
+    letter-spacing: 0.01em;
+  }
+  p { margin: 0; color: var(--muted); }
+  ol {
+    margin: 24px 0 0;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    list-style: none;
+    counter-reset: s;
+    text-align: left;
+  }
+  li { counter-increment: s; display: flex; gap: 12px; padding: 5px 0; }
+  li::before {
+    content: counter(s);
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(193, 112, 31, 0.16);
+    color: var(--brand);
+    font: 700 13px/22px Rajdhani, sans-serif;
+    text-align: center;
+  }
+  .foot { margin-top: 22px; font-size: 13px; }
+  .err h1 { color: var(--text); }
+  .err .check { background: rgba(229, 84, 84, 0.12); color: #e55454; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="logo.png" alt="">
+  <div class="brand">HÓRUS <span>HUB</span></div>
+
+  <section id="ok">
+    <div class="check" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </div>
+    <h1>Email confirmado</h1>
+    <p>Sua conta está pronta. Pode fechar esta página.</p>
+    <ol>
+      <li>Volte ao Hórus Hub no seu computador.</li>
+      <li>Entre com o email e a senha que você cadastrou.</li>
+    </ol>
+  </section>
+
+  <section id="fail" class="err" hidden>
+    <div class="check" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>
+    </div>
+    <h1>O link não funcionou</h1>
+    <p id="why">Ele pode ter expirado ou já ter sido usado.</p>
+    <ol>
+      <li>Abra o Hórus Hub e tente entrar com seu email e senha. Se já tiver confirmado antes, vai funcionar.</li>
+      <li>Se o app disser que o email não foi confirmado, fale com o coach do seu time.</li>
+    </ol>
+  </section>
+
+  <p class="foot">Hórus Hub · gestão de times de CS2</p>
+</main>
+<script>
+  // O Supabase devolve erros no endereço (#error=...&error_description=...) quando o link falha.
+  var q = new URLSearchParams((location.hash || '').slice(1) + '&' + location.search.slice(1));
+  if (q.get('error') || q.get('error_code')) {
+    document.getElementById('ok').hidden = true;
+    document.getElementById('fail').hidden = false;
+    document.title = 'Link não funcionou · Hórus Hub';
+    if (/expired/i.test(q.get('error_code') || q.get('error_description') || '')) {
+      document.getElementById('why').textContent = 'O link expirou.';
+    }
+  }
+  // tira os tokens da barra de endereço (a página não usa nada deles)
+  if (location.hash) history.replaceState(null, '', location.pathname);
+</script>
+</body>
+</html>
